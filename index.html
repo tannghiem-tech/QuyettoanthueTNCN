@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quyết Toán Thuế Thu Nhập Cá Nhân</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap');
+
+    * {
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    /* ====== NỀN CỜ VIỆT NAM ====== */
+    body {
+      background-color: #da0000;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ngôi sao vàng nền */
+    body::before {
+      content: '★';
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 80vmin;
+      color: rgba(255, 220, 0, 0.08);
+      pointer-events: none;
+      z-index: 0;
+      line-height: 1;
+    }
+
+    /* Dải đỏ nền */
+    .vn-flag-bg {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        #c00000 0%,
+        #da0000 40%,
+        #b80000 100%
+      );
+      z-index: -1;
+    }
+
+    /* Ánh sáng góc */
+    .vn-flag-bg::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(255,200,0,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(180,0,0,0.3) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* ====== CARD ====== */
+    .card {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      box-shadow:
+        0 25px 60px rgba(0,0,0,0.35),
+        0 0 0 1px rgba(255,255,255,0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #c80000 0%, #ff0000 50%, #c80000 100%);
+      border-radius: 20px 20px 0 0;
+      padding: 28px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header::before {
+      content: '★';
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      font-size: 120px;
+      color: rgba(255,220,0,0.12);
+      line-height: 1;
+    }
+
+    .card-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ffd700, #ffed4e, #ffd700);
+    }
+
+    /* ====== INPUT ====== */
+    .input-field {
+      width: 100%;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      transition: all 0.2s;
+      outline: none;
+      background: #fafafa;
+    }
+
+    .input-field:focus {
+      border-color: #da0000;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(218,0,0,0.1);
+    }
+
+    .input-field:hover {
+      border-color: #f87171;
+    }
+
+    /* ====== LABEL ====== */
+    .input-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 3px;
+    }
+
+    /* ====== BUTTON ====== */
+    .btn-primary {
+      background: linear-gradient(135deg, #c80000 0%, #ff1a1a 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 15px rgba(200,0,0,0.4);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(200,0,0,0.5);
+      background: linear-gradient(135deg, #b00000 0%, #e60000 100%);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+    }
+
+    /* ====== RESULT CARD ====== */
+    .result-card {
+      background: linear-gradient(135deg, #fff9f9 0%, #fff5f5 100%);
+      border: 2px solid #fca5a5;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .result-header {
+      background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+      padding: 16px 24px;
+      color: white;
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      border-bottom: 1px solid #fee2e2;
+      transition: background 0.15s;
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-row:hover {
+      background: rgba(220,38,38,0.04);
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .result-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .result-highlight {
+      background: linear-gradient(135deg, #c80000, #ff1a1a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 20px;
+    }
+
+    .result-positive {
+      color: #16a34a;
+    }
+
+    .result-negative {
+      color: #dc2626;
+    }
+
+    /* ====== TAX TABLE ====== */
+    .tax-table th {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: white;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tax-table td {
+      padding: 9px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid #fee2e2;
+    }
+
+    .tax-table tr:nth-child(even) td {
+      background: rgba(220,38,38,0.04);
+    }
+
+    .tax-table tr:hover td {
+      background: rgba(220,38,38,0.08);
+    }
+
+    .tax-table .active-row td {
+      background: rgba(220,38,38,0.15) !important;
+      font-weight: 700;
+      color: #991b1b;
+    }
+
+    /* ====== TABS ====== */
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .tab-btn.active {
+      background: #dc2626;
+      color: white;
+      box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+    }
+
+    .tab-btn:not(.active) {
+      background: #f3f4f6;
+      color: #6b7280;
+      border-color: #e5e7eb;
+    }
+
+    .tab-btn:not(.active):hover {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    /* ====== TOOLTIP ====== */
+    .tooltip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: help;
+      margin-left: 4px;
+      position: relative;
+    }
+
+    .tooltip-icon:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    /* ====== STAR DECOR ====== */
+    .star-decor {
+      color: #ffd700;
+      text-shadow: 0 0 10px rgba(255,215,0,0.5);
+    }
+
+    /* ====== SECTION DIVIDER ====== */
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #dc2626;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #fca5a5;
+      margin-bottom: 16px;
+    }
+
+    /* ====== PROGRESS BAR ====== */
+    .progress-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: #fee2e2;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #dc2626, #f87171);
+      transition: width 0.8s ease;
+    }
+
+    /* ====== BADGE ====== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-red { background: #fee2e2; color: #dc2626; }
+    .badge-green { background: #dcfce7; color: #16a34a; }
+    .badge-yellow { background: #fef9c3; color: #ca8a04; }
+
+    /* ====== SCROLLBAR ====== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #fca5a5; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+
+    /* ====== ANIMATIONS ====== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse-star {
+      0%, 100% { opacity: 0.06; transform: translate(-50%,-50%) scale(1); }
+      50%       { opacity: 0.10; transform: translate(-50%,-50%) scale(1.02); }
+    }
+
+    body::before {
+      animation: pulse-star 6s ease-in-out infinite;
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    .input-group { margin-bottom: 0; }
+
+    /* ====== FLOATING STARS ====== */
+    .float-star {
+      position: fixed;
+      color: rgba(255,220,0,0.15);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatStar linear infinite;
+    }
+
+    @keyframes floatStar {
+      0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.5; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    .divider-gold {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #ffd700, transparent);
+      margin: 8px 0;
+      opacity: 0.4;
+    }
+  </style>
+</head>
+<body>
+
+<div class="vn-flag-bg"></div>
+
+<!-- Floating Stars -->
+<div id="floatingStars"></div>
+
+<div class="min-h-screen py-8 px-4 relative z-10">
+
+  <!-- HEADER -->
+  <div class="text-center mb-6 fade-in">
+    <div class="text-5xl mb-2 star-decor">★</div>
+    <h1 class="text-3xl font-extrabold text-white tracking-wide drop-shadow-lg">
+      Quyết Toán Thuế Thu Nhập Cá Nhân
+    </h1>
+    <p class="text-yellow-200 mt-1 text-sm font-medium opacity-90">
+      Theo biểu thuế lũy tiến từng phần — Cập nhật theo Luật thuế TNCN hiện hành
+    </p>
+    <div class="divider-gold w-64 mx-auto mt-3"></div>
+  </div>
+
+  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- ===== CỘT TRÁI: NHẬP LIỆU ===== -->
+    <div class="card fade-in" style="animation-delay:0.1s">
+      <div class="card-header">
+        <div class="flex items-center gap-3">
+          <span class="text-yellow-300 text-2xl">📋</span>
+          <div>
+            <h2 class="text-white font-bold text-lg">Thông Tin Thu Nhập</h2>
+            <p class="text-red-200 text-xs mt-0.5">Điền đầy đủ thông tin để tính thuế chính xác</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6">
+
+        <!-- TABS -->
+        <div class="flex gap-2 mb-6">
+          <button class="tab-btn active flex-1" id="tab-resident" onclick="switchTab('resident')">
+            👤 Cư trú
+          </button>
+          <button class="tab-btn flex-1" id="tab-nonresident" onclick="switchTab('nonresident')">
+            ✈️ Không cư trú
+          </button>
+        </div>
+
+        <!-- TAB: CƯ TRÚ -->
+        <div id="content-resident">
+
+          <!-- Thu nhập -->
+          <div class="section-title">💰 Thu Nhập Trong Năm</div>
+
+          <div class="grid grid-cols-1 gap-4 mb-5">
+            <div>
+              <label class="input-label">
+                Tổng thu nhập chịu thuế (VNĐ/năm)
+                <span class="tooltip-icon" data-tip="Lương + thưởng + phụ cấp chịu thuế">?</span>
+              </label>
+              <input type="text" id="grossIncome" class="input-field" placeholder="Ví dụ: 240,000,000"
+                oninput="formatNumber(this)" />
+              <div class="input-hint">Tổng lương, thưởng, phụ cấp chịu thuế trong năm</div>
+            </div>
+
+            <div>
+              <label class="input-label">
+                Thu nhập không chịu thuế (VNĐ/năm)
+                <span class="tooltip-icon" data-tip="Phụ cấp ăn ca, xăng xe, điện thoại, nhà ở (trong giới hạn miễn)">?</span>
+              </label>
+              <input type="text" id="taxFreeIncome" class="input-field" placeholder="Ví dụ: 12,000,000"
+                oninput="formatNumber(this)" />
+              <div class="input-hint">Phụ cấp ăn ca (≤ 730k/tháng), phụ cấp công tác, v.v.</div>
+            </div>
+          </div>
+
+          <!-- Giảm trừ -->
+          <div class="section-title">🛡️ Các Khoản Giảm Trừ</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+
+            <div>
+              <label class="input-label">Số người phụ thuộc</label>
+              <div class="flex items-center gap-3">
+                <button onclick="changeDependent(-1)"
+                  class="w-9 h-9 rounded-lg bg-red-100 text-red-600 font-bold text-lg hover:bg-red-200 transition flex-shrink-0">−</button>
+                <input type="number" id="dependents" class="input-field text-center" value="0" min="0" max="20"
+                  oninput="calculate()" style="padding:10px 6px" />
+                <button onclick="changeDependent(1)"
+                  class="w-9 h-9 rounded-lg bg-red-100 text-red-600 font-bold text-lg hover:bg-red-200 transition flex-shrink-0">+</button>
+              </div>
+              <div class="input-hint">Giảm 4,400,000 VNĐ/người/tháng</div>
+            </div>
+
+            <div>
+              <label class="input-label">
+                Bảo hiểm XH/YT/TN đã đóng (VNĐ/năm)
+                <span class="tooltip-icon" data-tip="BHXH 8% + BHYT 1.5% + BHTN 1% = 10.5% lương đóng BH">?</span>
+              </label>
+              <input type="text" id="insurance" class="input-field" placeholder="Tự động nếu để trống"
+                oninput="formatNumber(this)" />
+              <div class="input-hint">Mặc định tính 10.5% thu nhập tính BH (≤ 29.8 triệu/tháng)</div>
+            </div>
+
+            <div>
+              <label class="input-label">
+                Đóng góp từ thiện / Quỹ học tập (VNĐ/năm)
+                <span class="tooltip-icon" data-tip="Khoản đóng góp vào quỹ từ thiện nhân đạo, quỹ khuyến học">?</span>
+              </label>
+              <input type="text" id="charity" class="input-field" placeholder="0"
+                oninput="formatNumber(this)" />
+            </div>
+
+            <div>
+              <label class="input-label">
+                Phí BHXH tự nguyện / Quỹ hưu trí TN (VNĐ/năm)
+                <span class="tooltip-icon" data-tip="Tối đa 1 triệu/tháng được trừ theo quy định">?</span>
+              </label>
+              <input type="text" id="voluntaryInsurance" class="input-field" placeholder="0"
+                oninput="formatNumber(this)" />
+              <div class="input-hint">Tối đa 12,000,000 VNĐ/năm</div>
+            </div>
+          </div>
+
+          <!-- Thuế đã khấu trừ -->
+          <div class="section-title">🧾 Thuế Đã Khấu Trừ Tại Nguồn</div>
+          <div>
+            <label class="input-label">Tổng thuế TNCN đã bị khấu trừ trong năm (VNĐ)</label>
+            <input type="text" id="taxWithheld" class="input-field" placeholder="Ví dụ: 18,000,000"
+              oninput="formatNumber(this)" />
+            <div class="input-hint">Theo chứng từ khấu trừ thuế từ công ty (Mẫu 05-1/BK-TNCN)</div>
+          </div>
+
+        </div>
+
+        <!-- TAB: KHÔNG CƯ TRÚ -->
+        <div id="content-nonresident" class="hidden">
+          <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-5">
+            <div class="flex gap-2">
+              <span class="text-xl">ℹ️</span>
+              <div>
+                <p class="font-semibold text-yellow-800 text-sm">Cá nhân không cư trú</p>
+                <p class="text-yellow-700 text-xs mt-1">Áp dụng thuế suất cố định <strong>20%</strong> trên toàn bộ thu nhập từ tiền lương, tiền công phát sinh tại Việt Nam. Không được giảm trừ gia cảnh.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">💰 Thu Nhập</div>
+          <div class="grid gap-4">
+            <div>
+              <label class="input-label">Tổng thu nhập từ VN (VNĐ/năm)</label>
+              <input type="text" id="nrIncome" class="input-field" placeholder="Ví dụ: 300,000,000"
+                oninput="formatNumber(this)" />
+            </div>
+            <div>
+              <label class="input-label">Thuế đã khấu trừ (VNĐ/năm)</label>
+              <input type="text" id="nrTaxWithheld" class="input-field" placeholder="0"
+                oninput="formatNumber(this)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="flex gap-3 mt-6">
+          <button class="btn-primary flex-1" onclick="calculate()">
+            ⚡ Tính Thuế Ngay
+          </button>
+          <button class="btn-secondary" onclick="resetForm()">
+            🔄 Làm Lại
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== CỘT PHẢI: KẾT QUẢ ===== -->
+    <div class="flex flex-col gap-6">
+
+      <!-- KẾT QUẢ CHÍNH -->
+      <div class="card fade-in" style="animation-delay:0.2s" id="resultSection">
+        <div class="card-header">
+          <div class="flex items-center gap-3">
+            <span class="text-yellow-300 text-2xl">📊</span>
+            <div>
+              <h2 class="text-white font-bold text-lg">Kết Quả Quyết Toán</h2>
+              <p class="text-red-200 text-xs mt-0.5">Chi tiết tính toán thuế TNCN</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5" id="resultContent">
+          <!-- Placeholder -->
+          <div class="text-center py-12 text-gray-400" id="placeholder">
+            <div class="text-6xl mb-4 opacity-30">🧮</div>
+            <p class="font-medium">Nhập thông tin và nhấn</p>
+            <p class="font-bold text-red-400 mt-1">"⚡ Tính Thuế Ngay"</p>
+            <p class="text-xs mt-2 opacity-70">để xem kết quả chi tiết</p>
+          </div>
+
+          <!-- Kết quả (ẩn ban đầu) -->
+          <div id="resultData" class="hidden">
+
+            <!-- Tổng kết -->
+            <div class="result-card mb-4">
+              <div class="result-header">
+                <span>📋</span> Chi Tiết Tính Thuế
+              </div>
+
+              <div id="resultRows"></div>
+            </div>
+
+            <!-- KẾT LUẬN -->
+            <div class="rounded-xl p-4 text-center" id="conclusionBox">
+              <div class="text-sm font-semibold mb-1" id="conclusionLabel"></div>
+              <div class="text-2xl font-extrabold" id="conclusionAmount"></div>
+              <div class="text-xs mt-1 opacity-80" id="conclusionNote"></div>
+            </div>
+
+            <!-- Progress bar thuế suất hiệu dụng -->
+            <div class="mt-4 p-4 bg-gray-50 rounded-xl">
+              <div class="flex justify-between text-xs font-semibold text-gray-600 mb-2">
+                <span>Thuế suất hiệu dụng</span>
+                <span id="effectiveRateText">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="effectiveRateBar" style="width:0%"></div>
+              </div>
+              <div class="flex justify-between text-xs text-gray-400 mt-1">
+                <span>0%</span>
+                <span>35%</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- BẢNG BIỂU THUẾ LŨY TIẾN -->
+      <div class="card fade-in" style="animation-delay:0.3s">
+        <div class="card-header">
+          <div class="flex items-center gap-3">
+            <span class="text-yellow-300 text-2xl">📈</span>
+            <div>
+              <h2 class="text-white font-bold text-lg">Biểu Thuế Lũy Tiến Từng Phần</h2>
+              <p class="text-red-200 text-xs mt-0.5">Áp dụng cho cá nhân cư trú</p>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 overflow-x-auto">
+          <table class="tax-table w-full rounded-xl overflow-hidden border-collapse text-left" id="taxTable">
+            <thead>
+              <tr>
+                <th class="rounded-tl-lg">Bậc</th>
+                <th>Thu nhập tính thuế / tháng</th>
+                <th>Thuế suất</th>
+                <th class="rounded-tr-lg">Khấu trừ lũy kế</th>
+              </tr>
+            </thead>
+            <tbody id="taxTableBody">
+              <tr>
+                <td class="font-bold text-gray-500">1</td>
+                <td>Đến 5 triệu</td>
+                <td><span class="badge badge-green">5%</span></td>
+                <td>0</td>
+              </tr>
+              <tr>
+                <td class="font-bold text-gray-500">2</td>
+                <td>Trên 5 – 10 triệu</td>
+                <td><span class="badge badge-green">10%</span></td>
+                <td>250,000</td>
+              </tr>
+              <tr>
+                <td class="font-bold text-gray-500">3</td>
+                <td>Trên 10 – 18 triệu</td>
+                <td><span class="badge badge-yellow">15%</span></td>
+                <td>750,000</td>
+              </tr>
+              <tr>
+                <td class="font-bold text-gray-500">4</td>
+                <td>Trên 18 – 32 triệu</td>
+                <td><span class="badge badge-yellow">20%</span></td>
+                <td>1,650,000</td>
+              </tr>
+              <tr>
+                <td class="font-bold text-gray-500">5</td>
+                <td>Trên 32 – 52 triệu</td>
+                <td><span class="badge badge-red">25%</span></td>
+                <td>3,250,000</td>
+              </tr>
+              <tr>
+                <td class="font-bold text-gray-500">6</td>
+                <td>Trên 52 – 80 triệu</td>
+                <td><span class="badge badge-red">30%</span></td>
+                <td>5,850,000</td>
+              </tr>
+              <tr>
+                <td class="font-bold text-gray-500">7</td>
+                <td>Trên 80 triệu</td>
+                <td><span class="badge badge-red" style="background:#fee2e2;color:#7f1d1d">35%</span></td>
+                <td>9,850,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GHI CHÚ -->
+      <div class="card fade-in p-5" style="animation-delay:0.4s">
+        <div class="section-title" style="margin-bottom:12px">📌 Lưu Ý Quan Trọng</div>
+        <ul class="space-y-2 text-sm text-gray-600">
+          <li class="flex gap-2">
+            <span class="text-red-500 flex-shrink-0 mt-0.5">•</span>
+            <span><strong>Giảm trừ bản thân:</strong> 11,000,000 VNĐ/tháng (132 triệu/năm)</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-red-500 flex-shrink-0 mt-0.5">•</span>
+            <span><strong>Giảm trừ người phụ thuộc:</strong> 4,400,000 VNĐ/người/tháng</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-red-500 flex-shrink-0 mt-0.5">•</span>
+            <span><strong>BHXH/BHYT/BHTN:</strong> 10.5% lương (mức đóng tối đa 29,800,000 VNĐ/tháng)</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-red-500 flex-shrink-0 mt-0.5">•</span>
+            <span><strong>Hạn nộp quyết toán:</strong> Ngày cuối tháng 3 năm sau (cá nhân tự quyết toán)</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-red-500 flex-shrink-0 mt-0.5">•</span>
+            <span>Công cụ mang tính tham khảo, vui lòng kiểm tra với cơ quan thuế để có kết quả chính xác nhất.</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="text-center mt-8 text-red-200 text-xs opacity-70">
+    <div class="star-decor text-yellow-300 text-lg mb-1">★ ★ ★</div>
+    <p>Công cụ tính thuế TNCN — Cộng hòa Xã hội Chủ nghĩa Việt Nam</p>
+    <p class="mt-1">Theo Luật thuế TNCN số 04/2007/QH12 và các văn bản sửa đổi, bổ sung hiện hành</p>
+  </div>
+
+</div>
+
+<script>
+  // ============================================================
+  //  FLOATING STARS
+  // ============================================================
+  (function createStars() {
+    const container = document.getElementById('floatingStars');
+    for (let i = 0; i < 12; i++) {
+      const star = document.createElement('div');
+      star.className = 'float-star';
+      star.textContent = '★';
+      const size = Math.random() * 30 + 14;
+      star.style.fontSize = size + 'px';
+      star.style.left = Math.random() * 100 + 'vw';
+      star.style.animationDuration = (Math.random() * 18 + 12) + 's';
+      star.style.animationDelay = (Math.random() * 10) + 's';
+      container.appendChild(star);
+    }
+  })();
+
+  // ============================================================
+  //  TABS
+  // ============================================================
+  let currentTab = 'resident';
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('content-resident').classList.toggle('hidden', tab !== 'resident');
+    document.getElementById('content-nonresident').classList.toggle('hidden', tab !== 'nonresident');
+    document.getElementById('tab-resident').classList.toggle('active', tab === 'resident');
+    document.getElementById('tab-nonresident').classList.toggle('active', tab === 'nonresident');
+    resetResult();
+  }
+
+  // ============================================================
+  //  FORMAT NUMBER
+  // ============================================================
+  function formatNumber(input) {
+    let raw = input.value.replace(/[^\d]/g, '');
+    if (raw === '') { input.value = ''; return; }
+    input.value = Number(raw).toLocaleString('vi-VN');
+  }
+
+  function parseVal(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    return Number(el.value.replace(/[^\d]/g, '')) || 0;
+  }
+
+  function fmtVND(n) {
+    if (n === 0) return '0 VNĐ';
+    return n.toLocaleString('vi-VN') + ' VNĐ';
+  }
+
+  function fmtVNDShort(n) {
+    if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + ' tỷ VNĐ';
+    if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(1) + ' triệu VNĐ';
+    return n.toLocaleString('vi-VN') + ' VNĐ';
+  }
+
+  // ============================================================
+  //  TAX BRACKETS (monthly)
+  // ============================================================
+  const BRACKETS = [
+    { limit: 5_000_000,  rate: 0.05, deduct:         0 },
+    { limit: 10_000_000, rate: 0.10, deduct:   250_000 },
+    { limit: 18_000_000, rate: 0.15, deduct:   750_000 },
+    { limit: 32_000_000, rate: 0.20, deduct: 1_650_000 },
+    { limit: 52_000_000, rate: 0.25, deduct: 3_250_000 },
+    { limit: 80_000_000, rate: 0.30, deduct: 5_850_000 },
+    { limit: Infinity,   rate: 0.35, deduct: 9_850_000 },
+  ];
+
+  // Thuế lũy tiến theo tháng
+  function calcProgressiveTax(monthlyTaxable) {
+    if (monthlyTaxable <= 0) return { tax: 0, bracketIdx: -1 };
+    let bracketIdx = 0;
+    for (let i = 0; i < BRACKETS.length; i++) {
+      if (monthlyTaxable <= BRACKETS[i].limit) {
+        bracketIdx = i;
+        break;
+      }
+      bracketIdx = i;
+    }
+    const b = BRACKETS[bracketIdx];
+    const tax = monthlyTaxable * b.rate - b.deduct;
+    return { tax: Math.max(0, tax), bracketIdx };
+  }
+
+  // ============================================================
+  //  CONSTANTS
+  // ============================================================
+  const PERSONAL_DEDUCT_MONTHLY = 11_000_000;   // 11 tr/tháng
+  const DEPENDENT_DEDUCT_MONTHLY = 4_400_000;   // 4.4 tr/người/tháng
+  const MAX_BHXH_MONTHLY = 29_800_000;          // Mức trần BH
+  const BH_RATE = 0.105;                         // 10.5%
+  const MAX_VOLUNTARY_YEARLY = 12_000_000;       // Quỹ hưu trí TN
+
+  // ============================================================
+  //  CALCULATE
+  // ============================================================
+  function calculate() {
+    if (currentTab === 'nonresident') {
+      calculateNonResident();
+      return;
+    }
+
+    // --- Thu nhập ---
+    const grossYear    = parseVal('grossIncome');
+    const taxFreeYear  = parseVal('taxFreeIncome');
+    const taxWithheld  = parseVal('taxWithheld');
+    const dependents   = parseInt(document.getElementById('dependents').value) || 0;
+    const charityYear  = parseVal('charity');
+    const voluntaryIns = Math.min(parseVal('voluntaryInsurance'), MAX_VOLUNTARY_YEARLY);
+
+    if (grossYear === 0) {
+      alert('⚠️ Vui lòng nhập tổng thu nhập chịu thuế!');
+      return;
+    }
+
+    // Thu nhập tính BH (tối đa mức trần 29.8 triệu/tháng)
+    const grossMonthly   = grossYear / 12;
+    const bhBase         = Math.min(grossMonthly, MAX_BHXH_MONTHLY);
+    const insuranceYear  = parseVal('insurance') || Math.round(bhBase * BH_RATE * 12);
+
+    // Thu nhập tính thuế trước giảm trừ
+    const taxableBeforeDeduct = grossYear - taxFreeYear - insuranceYear;
+
+    // Giảm trừ gia cảnh
+    const personalDeductYear   = PERSONAL_DEDUCT_MONTHLY * 12;  // 132 triệu
+    const dependentDeductYear  = DEPENDENT_DEDUCT_MONTHLY * dependents * 12;
+    const totalDeductYear      = personalDeductYear + dependentDeductYear + charityYear + voluntaryIns;
+
+    // Thu nhập tính thuế (TNTT)
+    const taxableIncome = Math.max(0, taxableBeforeDeduct - totalDeductYear);
+    const taxableMonthly = taxableIncome / 12;
+
+    // Tính thuế theo lũy tiến (theo tháng rồi nhân 12)
+    const { tax: monthlyTax, bracketIdx } = calcProgressiveTax(taxableMonthly);
+    const annualTax = Math.round(monthlyTax * 12);
+
+    // Quyết toán
+    const diff = taxWithheld - annualTax;
+
+    // Thuế suất hiệu dụng
+    const effectiveRate = grossYear > 0 ? (annualTax / grossYear * 100) : 0;
+
+    // ---- Highlight bậc thuế ----
+    const rows = document.querySelectorAll('#taxTableBody tr');
+    rows.forEach((r, i) => {
+      r.classList.toggle('active-row', i === bracketIdx && taxableIncome > 0);
+    });
+
+    // ---- Hiển thị kết quả ----
+    const rowsData = [
+      { label: 'Tổng thu nhập chịu thuế', value: fmtVND(grossYear), sub: fmtVNDShort(grossMonthly) + '/tháng' },
+      { label: 'Thu nhập không chịu thuế', value: fmtVND(taxFreeYear), sub: null },
+      { label: '(-) Bảo hiểm XH/YT/TN', value: fmtVND(insuranceYear), sub: null },
+      { label: '(-) Giảm trừ bản thân', value: fmtVND(personalDeductYear), sub: '11 triệu × 12 tháng' },
+      { label: '(-) Giảm trừ người phụ thuộc', value: fmtVND(dependentDeductYear), sub: dependents + ' người × 4.4tr × 12' },
+      charityYear > 0 ? { label: '(-) Từ thiện / Học bổng', value: fmtVND(charityYear), sub: null } : null,
+      voluntaryIns > 0 ? { label: '(-) BH tự nguyện / Quỹ hưu trí', value: fmtVND(voluntaryIns), sub: null } : null,
+      { label: '= Thu nhập tính thuế (năm)', value: fmtVND(taxableIncome), sub: fmtVNDShort(taxableMonthly) + '/tháng', highlight: true },
+      { label: 'Bậc thuế áp dụng', value: taxableIncome > 0 ? `Bậc ${bracketIdx + 1} — Thuế suất ${(BRACKETS[bracketIdx].rate * 100).toFixed(0)}%` : 'Không có thu nhập tính thuế', sub: null },
+      { label: '= Thuế TNCN phải nộp cả năm', value: fmtVND(annualTax), sub: fmtVNDShort(annualTax / 12) + '/tháng', highlight: true },
+      { label: 'Thuế đã khấu trừ tại nguồn', value: fmtVND(taxWithheld), sub: null },
+    ].filter(Boolean);
+
+    let rowsHTML = '';
+    rowsData.forEach(row => {
+      rowsHTML += `
+        <div class="result-row ${row.highlight ? 'bg-red-50' : ''}">
+          <div>
+            <div class="result-label ${row.highlight ? 'font-semibold text-gray-700' : ''}">${row.label}</div>
+            ${row.sub ? `<div class="text-xs text-gray-400">${row.sub}</div>` : ''}
+          </div>
+          <div class="result-value ${row.highlight ? 'result-highlight' : ''}">${row.value}</div>
+        </div>`;
+    });
+
+    document.getElementById('resultRows').innerHTML = rowsHTML;
+
+    // Kết luận
+    const box = document.getElementById('conclusionBox');
+    const lbl = document.getElementById('conclusionLabel');
+    const amt = document.getElementById('conclusionAmount');
+    const note = document.getElementById('conclusionNote');
+
+    if (diff > 0) {
+      box.className = 'rounded-xl p-4 text-center bg-green-50 border-2 border-green-300';
+      lbl.innerHTML = '✅ <span class="text-green-700">Được hoàn thuế</span>';
+      amt.className = 'text-2xl font-extrabold text-green-600';
+      amt.textContent = fmtVND(diff);
+      note.className = 'text-xs mt-1 text-green-500 opacity-90';
+      note.textContent = 'Cơ quan thuế sẽ hoàn lại số tiền này cho bạn';
+    } else if (diff < 0) {
+      box.className = 'rounded-xl p-4 text-center bg-red-50 border-2 border-red-300';
+      lbl.innerHTML = '⚠️ <span class="text-red-700">Còn phải nộp thêm thuế</span>';
+      amt.className = 'text-2xl font-extrabold text-red-600';
+      amt.textContent = fmtVND(Math.abs(diff));
+      note.className = 'text-xs mt-1 text-red-400 opacity-90';
+      note.textContent = 'Nộp bổ sung trước hạn quyết toán để tránh bị phạt';
+    } else {
+      box.className = 'rounded-xl p-4 text-center bg-blue-50 border-2 border-blue-200';
+      lbl.innerHTML = '✔️ <span class="text-blue-700">Đã nộp đủ thuế</span>';
+      amt.className = 'text-2xl font-extrabold text-blue-600';
+      amt.textContent = '0 VNĐ';
+      note.className = 'text-xs mt-1 text-blue-400 opacity-90';
+      note.textContent = 'Số thuế đã khấu trừ bằng đúng số thuế phải nộp';
+    }
+
+    // Effective rate bar
+    const clampedRate = Math.min(effectiveRate, 35);
+    document.getElementById('effectiveRateText').textContent = effectiveRate.toFixed(2) + '%';
+    document.getElementById('effectiveRateBar').style.width = (clampedRate / 35 * 100) + '%';
+
+    // Show result
+    document.getElementById('placeholder').classList.add('hidden');
+    document.getElementById('resultData').classList.remove('hidden');
+    document.getElementById('resultData').classList.add('fade-in');
+  }
+
+  // ============================================================
+  //  NON-RESIDENT
+  // ============================================================
+  function calculateNonResident() {
+    const income = parseVal('nrIncome');
+    const withheld = parseVal('nrTaxWithheld');
+
+    if (income === 0) {
+      alert('⚠️ Vui lòng nhập thu nhập!');
+      return;
+    }
+
+    const tax = Math.round(income * 0.20);
+    const diff = withheld - tax;
+
+    const rowsData = [
+      { label: 'Tổng thu nhập từ Việt Nam', value: fmtVND(income), highlight: false },
+      { label: 'Thuế suất cố định', value: '20%', highlight: false },
+      { label: '= Thuế TNCN phải nộp', value: fmtVND(tax), highlight: true },
+      { label: 'Thuế đã khấu trừ', value: fmtVND(withheld), highlight: false },
+    ];
+
+    let rowsHTML = '';
+    rowsData.forEach(row => {
+      rowsHTML += `
+        <div class="result-row ${row.highlight ? 'bg-red-50' : ''}">
+          <div class="result-label ${row.highlight ? 'font-semibold text-gray-700' : ''}">${row.label}</div>
+          <div class="result-value ${row.highlight ? 'result-highlight' : ''}">${row.value}</div>
+        </div>`;
+    });
+
+    document.getElementById('resultRows').innerHTML = rowsHTML;
+
+    const box = document.getElementById('conclusionBox');
+    const lbl = document.getElementById('conclusionLabel');
+    const amt = document.getElementById('conclusionAmount');
+    const note = document.getElementById('conclusionNote');
+
+    if (diff > 0) {
+      box.className = 'rounded-xl p-4 text-center bg-green-50 border-2 border-green-300';
+      lbl.innerHTML = '✅ <span class="text-green-700">Được hoàn thuế</span>';
+      amt.className = 'text-2xl font-extrabold text-green-600';
+      amt.textContent = fmtVND(diff);
+      note.textContent = 'Cơ quan thuế sẽ hoàn lại số tiền này cho bạn';
+    } else if (diff < 0) {
+      box.className = 'rounded-xl p-4 text-center bg-red-50 border-2 border-red-300';
+      lbl.innerHTML = '⚠️ <span class="text-red-700">Còn phải nộp thêm</span>';
+      amt.className = 'text-2xl font-extrabold text-red-600';
+      amt.textContent = fmtVND(Math.abs(diff));
+      note.textContent = 'Nộp bổ sung trước hạn để tránh phạt';
+    } else {
+      box.className = 'rounded-xl p-4 text-center bg-blue-50 border-2 border-blue-200';
+      lbl.innerHTML = '✔️ <span class="text-blue-700">Đã nộp đủ thuế</span>';
+      amt.className = 'text-2xl font-extrabold text-blue-600';
+      amt.textContent = '0 VNĐ';
+      note.textContent = 'Đã khớp!';
+    }
+
+    const rate = income > 0 ? (tax / income * 100) : 0;
+    document.getElementById('effectiveRateText').textContent = rate.toFixed(2) + '%';
+    document.getElementById('effectiveRateBar').style.width = (Math.min(rate, 35) / 35 * 100) + '%';
+
+    document.getElementById('placeholder').classList.add('hidden');
+    document.getElementById('resultData').classList.remove('hidden');
+    document.getElementById('resultData').classList.add('fade-in');
+  }
+
+  // ============================================================
+  //  HELPER: DEPENDENT COUNTER
+  // ============================================================
+  function changeDependent(delta) {
+    const el = document.getElementById('dependents');
+    const val = parseInt(el.value) || 0;
+    el.value = Math.max(0, Math.min(20, val + delta));
+    calculate();
+  }
+
+  // ============================================================
+  //  RESET
+  // ============================================================
+  function resetResult() {
+    document.getElementById('placeholder').classList.remove('hidden');
+    document.getElementById('resultData').classList.add('hidden');
+    const rows = document.querySelectorAll('#taxTableBody tr');
+    rows.forEach(r => r.classList.remove('active-row'));
+    document.getElementById('effectiveRateBar').style.width = '0%';
+    document.getElementById('effectiveRateText').textContent = '0%';
+  }
+
+  function resetForm() {
+    document.getElementById('grossIncome').value     = '';
+    document.getElementById('taxFreeIncome').value   = '';
+    document.getElementById('insurance').value       = '';
+    document.getElementById('charity').value         = '';
+    document.getElementById('voluntaryInsurance').value = '';
+    document.getElementById('taxWithheld').value     = '';
+    document.getElementById('dependents').value      = '0';
+    document.getElementById('nrIncome').value        = '';
+    document.getElementById('nrTaxWithheld').value   = '';
+    resetResult();
+  }
+
+  // ============================================================
+  //  AUTO CALCULATE ON ENTER
+  // ============================================================
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
